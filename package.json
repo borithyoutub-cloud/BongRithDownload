@@ -1,0 +1,14 @@
+{
+  "name": "hongguo-mini-downloader",
+  "version": "1.2.2",
+  "description": "Mini Electron desktop app with Khmer UI for downloading episodes from https://hongguoduanju.com/ without login",
+  "main": "src/main.js",
+  "dependencies": {
+    "electron-updater": "^6.3.9",
+    "ffmpeg-static": "^5.3.0",
+    "openhongguo": "^0.4.1"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11"
+  }
+}
