@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; img-src 'self' https: http: data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; script-src 'self';"
+  />
+  <title>ហុងហ្គោ ដោនឡូត — Hongguo Mini Downloader</title>
+  <link rel="icon" type="image/png" href="../../assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Custom Mini Titlebar -->
+    <header class="titlebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="../../assets/icon.png" alt="App Logo" />
+        </div>
+        <div class="brand-text">
+          <h1>ហុងហ្គោ ដោនឡូត</h1>
+          <span id="licenseHeaderBadge" class="brand-badge">ទាញយកវីដេអូពី hongguoduanju.com • មិនបាច់ចូលគណនី</span>
+        </div>
+      </div>
+      <div class="window-controls">
+        <button id="titlebarUpdateBtn" class="titlebar-update-pill hidden" type="button" title="មានកំណែអាប់ដេតថ្មី!">
+          <span>អាប់ដេតថ្មី ⬆</span>
+        </button>
+        <button id="themeCycleBtn" class="win-btn theme-cycle-btn" type="button" title="ប្តូរពណ៌កម្មវិធី (Change Color Theme)" aria-label="ប្តូរពណ៌កម្មវិធី">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3a9 9 0 100 18c1.5 0 2.5-1 2.5-2.3 0-.6-.2-1.1-.6-1.5-.4-.4-.6-.9-.6-1.5 0-1.2 1-2.2 2.2-2.2H17a4 4 0 004-4c0-3.9-4-6.5-9-6.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="8.5" cy="10.5" r="1.2" fill="currentColor"/>
+            <circle cx="12" cy="7.5" r="1.2" fill="currentColor"/>
+            <circle cx="15.5" cy="10.5" r="1.2" fill="currentColor"/>
+          </svg>
+        </button>
+        <button id="pinBtn" class="win-btn" title="ចាក់សោលើគេ" aria-label="ចាក់សោលើគេ">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M15 4.5l4.5 4.5-3 3v4.5l-2 2-3.5-3.5-5 5-1.5-1.5 5-5L6 10l2-2h4.5l2.5-3.5z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button id="minBtn" class="win-btn" title="បង្រួម" aria-label="បង្រួម">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button id="closeBtn" class="win-btn win-close" title="បិទ" aria-label="បិទ">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M7 7l10 10M17 7L7 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main UI New Version Update Banner (Hidden unless a new update version is available) -->
+    <section id="mainUpdateBanner" class="main-update-banner hidden" aria-live="polite">
+      <div class="main-update-row">
+        <div class="main-update-info">
+          <div class="main-update-title-row">
+            <span class="main-update-dot"></span>
+            <strong id="mainUpdateTitle">មានកំណែអាប់ដេតថ្មី!</strong>
+            <span id="mainUpdateBadge" class="main-update-badge">v1.1.0</span>
+          </div>
+          <p id="mainUpdateNotes" class="main-update-sub">មានកំណែថ្មីរួចរាល់សម្រាប់ទាញយក និងដំឡើង</p>
+        </div>
+        <button id="mainInstallUpdateBtn" type="button" class="btn-primary-sm main-update-cta">
+          អាប់ដេតឥឡូវនេះ ⬆
+        </button>
+      </div>
+      <div id="mainUpdateProgressWrap" class="main-update-progress hidden">
+        <div class="progress-track">
+          <div id="mainUpdateProgressFill" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <span id="mainUpdateProgressText" class="progress-text">0%</span>
+      </div>
+    </section>
+
+    <!-- URL / Movie Name Search Bar -->
+    <section class="search-section">
+      <div class="input-wrapper" id="urlInputBox">
+        <span class="input-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.9"/>
+            <path d="M20 20l-3.8-3.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <input
+          id="urlInput"
+          type="text"
+          spellcheck="false"
+          autocomplete="off"
+          placeholder="វាយឈ្មោះរឿងដើម្បីស្វែងរក ឬបិទភ្ជាប់តំណ hongguoduanju.com..."
+        />
+        <button id="pasteBtn" class="btn-ghost-sm" type="button" title="បិទភ្ជាប់">បិទភ្ជាប់</button>
+        <button id="searchMovieBtn" class="btn-secondary-sm btn-search-movie" type="button" title="ស្វែងរករឿងតាមឈ្មោះ">
+          <svg viewBox="0 0 24 24" fill="none" class="btn-inline-icon">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2.1"/>
+            <path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/>
+          </svg>
+          <span class="search-btn-label">ស្វែងរករឿង</span>
+        </button>
+        <button id="fetchBtn" class="btn-primary-sm" type="button" title="ទាញយកទិន្នន័យពីតំណភ្ជាប់">
+          <span class="btn-label">ទាញយកទិន្នន័យ</span>
+          <span class="btn-spinner hidden" aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="search-meta-bar">
+        <div id="sourceHint" class="source-hint">
+          ប្រភព៖ <strong>hongguoduanju.com</strong> • ស្វែងរកតាមឈ្មោះរឿង ឬតំណភ្ជាប់
+        </div>
+        <div id="themeSwatchesBar" class="theme-swatches-bar" role="group" aria-label="ជ្រើសរើសពណ៌កម្មវិធី">
+          <button type="button" class="theme-swatch active" data-theme="crimson-dark" title="ក្រហមហុងហ្គោ (Crimson Dark)">
+            <span class="swatch-dot swatch-crimson"></span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme="ocean-blue" title="ខៀវមហាសមុទ្រ (Ocean Blue)">
+            <span class="swatch-dot swatch-ocean"></span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme="emerald-jade" title="បៃតងមរកត (Emerald Jade)">
+            <span class="swatch-dot swatch-emerald"></span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme="royal-purple" title="ស្វាយរាជវង្ស (Royal Purple)">
+            <span class="swatch-dot swatch-purple"></span>
+          </button>
+          <button type="button" class="theme-swatch" data-theme="pearl-light" title="ពណ៌ភ្លឺស្រទន់ (Pearl Light)">
+            <span class="swatch-dot swatch-light"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mini Tab Navigation -->
+    <nav class="tabs-bar" role="tablist">
+      <button class="tab-btn active" data-tab="episodes" role="tab" aria-selected="true">
+        <span>ភាគរឿង (EPS)</span>
+      </button>
+      <button class="tab-btn" data-tab="new-updates" role="tab" aria-selected="false">
+        <span>រឿងថ្មីៗ 🔥</span>
+      </button>
+      <button class="tab-btn" data-tab="browse" role="tab" aria-selected="false">
+        <span>រុករករឿង</span>
+      </button>
+      <button class="tab-btn" data-tab="downloads" role="tab" aria-selected="false">
+        <span>បញ្ជីទាញយក</span>
+        <span id="activeQueueBadge" class="tab-badge hidden">0</span>
+      </button>
+    </nav>
+
+    <!-- Main Scrollable Content -->
+    <main class="content-area">
+      <!-- TAB 1: EPISODES (EPS) -->
+      <section id="tab-episodes" class="tab-panel active">
+        <div id="episodesEmpty" class="empty-card">
+          <div class="empty-icon">
+            <img src="../../assets/icon.png" alt="App Logo" />
+          </div>
+          <h2>ទាញយកវីដេអូតាមភាគ (EPS) ពី hongguoduanju.com</h2>
+          <p>
+            បិទភ្ជាប់តំណរឿង ឬតំណភាគពី <strong>hongguoduanju.com</strong> នៅខាងលើ
+            ឬចុចមើលរឿងទើបចេញថ្មីៗដោយមិនចាំបាច់ចូលគណនីឡើយ។
+          </p>
+          <div class="empty-actions">
+            <button id="goNewUpdatesBtn" class="btn-primary-cta" type="button">មើលរឿងទើបចេញថ្មីៗ 🔥</button>
+            <button id="goBrowseBtn" class="btn-secondary" type="button">រុករករឿងតាមប្រភេទ</button>
+          </div>
+        </div>
+
+        <div id="episodesLoading" class="skeleton-wrap hidden">
+          <div class="skeleton-card shimmer"></div>
+          <div class="skeleton-grid">
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+            <div class="skeleton-pill shimmer"></div>
+          </div>
+        </div>
+
+        <!-- Movie Name Search Results Panel -->
+        <div id="searchResultsPanel" class="search-results-panel hidden">
+          <div class="search-results-header">
+            <div class="search-results-title-wrap">
+              <h3 id="searchResultsTitle">លទ្ធផលស្វែងរករឿង</h3>
+              <span id="searchResultsCountBadge" class="stat-chip">0 រឿង</span>
+            </div>
+            <button id="closeSearchResultsBtn" type="button" class="btn-ghost-sm">ត្រឡប់ក្រោយ</button>
+          </div>
+          <div id="searchResultsGrid" class="browse-grid"></div>
+        </div>
+
+        <div id="seriesWorkspace" class="series-workspace hidden">
+          <!-- Drama Summary Card -->
+          <div class="series-card">
+            <div class="series-cover-wrap">
+              <img id="seriesCover" alt="" />
+            </div>
+            <div class="series-meta">
+              <div class="series-top-row">
+                <h2 id="seriesTitle"></h2>
+                <button id="seriesSourceLink" class="source-pill" type="button" title="បើកក្នុងកម្មវិធីរុករក">
+                  hongguoduanju.com
+                </button>
+              </div>
+              <div class="series-stats">
+                <span id="seriesEpCount" class="stat-chip">សរុប 0 ភាគ</span>
+                <div id="seriesTags" class="tags-inline"></div>
+              </div>
+              <p id="seriesDesc" class="series-desc"></p>
+            </div>
+          </div>
+
+          <!-- Optional Search Matches Strip -->
+          <div id="searchMatchesWrap" class="matches-strip hidden">
+            <span class="matches-label">លទ្ធផលរឿងស្រដៀង៖</span>
+            <div id="searchMatchesList" class="matches-pills"></div>
+          </div>
+
+          <!-- Action Bar -->
+          <div class="action-bar">
+            <div class="action-row">
+              <label class="select-group">
+                <span>គុណភាព៖</span>
+                <select id="qualitySelect">
+                  <option value="best">ល្អបំផុត (Best)</option>
+                  <option value="1080p">1080p Full HD</option>
+                  <option value="720p">720p HD</option>
+                  <option value="540p">540p</option>
+                  <option value="480p">480p SD</option>
+                  <option value="360p">360p</option>
+                </select>
+              </label>
+
+              <div class="range-group">
+                <span>ពីភាគ</span>
+                <input id="rangeStartInput" type="number" min="1" value="1" />
+                <span>ដល់</span>
+                <input id="rangeEndInput" type="number" min="1" value="1" />
+                <button id="applyRangeBtn" class="btn-ghost-sm" type="button">ជ្រើស</button>
+              </div>
+            </div>
+
+            <div class="action-row action-row-bottom">
+              <div class="select-actions">
+                <button id="selectAllBtn" class="btn-ghost-sm" type="button">ជ្រើសរើសទាំងអស់</button>
+                <button id="clearSelectBtn" class="btn-ghost-sm" type="button">ដកជ្រើសរើស</button>
+              </div>
+              <button id="downloadSelectedBtn" class="btn-primary-cta" type="button" disabled>
+                ទាញយកភាគដែលបានជ្រើស (0)
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive EPS Grid (shows all episodes) -->
+          <div id="epsGrid" class="eps-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NEW UPDATES (រឿងថ្មីៗ) -->
+      <section id="tab-new-updates" class="tab-panel">
+        <div class="new-updates-toolbar">
+          <div id="newUpdateTypePills" class="category-pills"></div>
+          <button id="refreshNewUpdatesBtn" class="btn-ghost-sm" type="button" title="ផ្ទុករឿងថ្មីៗឡើងវិញ">
+            ផ្ទុកឡើងវិញ 🔄
+          </button>
+        </div>
+        <div id="newUpdatesGrid" class="browse-grid"></div>
+        <div id="newUpdatesLoading" class="browse-loading hidden">
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+        </div>
+        <div class="browse-footer">
+          <button id="loadMoreNewUpdatesBtn" class="btn-secondary hidden" type="button">ផ្ទុករឿងថ្មីបន្ថែម</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: BROWSE -->
+      <section id="tab-browse" class="tab-panel">
+        <div id="categoryPills" class="category-pills"></div>
+        <div id="browseGrid" class="browse-grid"></div>
+        <div id="browseLoading" class="browse-loading hidden">
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+          <div class="browse-skel shimmer"></div>
+        </div>
+        <div class="browse-footer">
+          <button id="loadMoreBrowseBtn" class="btn-secondary hidden" type="button">ផ្ទុកបន្ថែម</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: DOWNLOADS & SETTINGS -->
+      <section id="tab-downloads" class="tab-panel">
+        <div class="queue-header">
+          <h3>បញ្ជីកំពុងទាញយក & បានរួចរាល់</h3>
+          <div class="queue-header-actions">
+            <button id="openOutputFolderBtn" class="btn-ghost-sm" type="button">បើកថតឯកសារ</button>
+            <button id="clearFinishedBtn" class="btn-ghost-sm" type="button">សម្អាតបញ្ជីរួចរាល់</button>
+          </div>
+        </div>
+
+        <div id="downloadQueueList" class="queue-list"></div>
+        <div id="queueEmpty" class="queue-empty">
+          មិនទាន់មានការទាញយកណាមួយនៅឡើយទេ។ សូមជ្រើសរើសភាគរឿង (EPS) ដើម្បីទាញយក។
+        </div>
+
+        <div class="settings-card">
+          <h3>ការកំណត់កម្មវិធី</h3>
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title">ទីតាំងរក្សាទុក</span>
+              <span id="outputDirDisplay" class="setting-path">...</span>
+            </div>
+            <button id="chooseDirBtn" class="btn-secondary-sm" type="button">ផ្លាស់ប្តូរ</button>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title">រចនាប័ទ្មពណ៌កម្មវិធី (Color Theme)</span>
+              <span class="setting-sub">ផ្លាស់ប្តូរពណ៌ផ្ទៃកម្មវិធីទាំងមូលឱ្យច្បាស់ស្រួលមើល</span>
+            </div>
+            <select id="themeSelect" class="compact-select">
+              <option value="crimson-dark">ក្រហមហុងហ្គោ (Crimson Dark)</option>
+              <option value="ocean-blue">ខៀវមហាសមុទ្រ (Ocean Blue)</option>
+              <option value="emerald-jade">បៃតងមរកត (Emerald Jade)</option>
+              <option value="royal-purple">ស្វាយរាជវង្ស (Royal Purple)</option>
+              <option value="pearl-light">ពណ៌ភ្លឺស្រទន់ (Pearl Light)</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title">ចំនួនទាញយកព្រមគ្នា</span>
+              <span class="setting-sub">កំណត់ល្បឿនទាញយកច្រើនភាគក្នុងពេលតែមួយ</span>
+            </div>
+            <select id="concurrencySelect" class="compact-select">
+              <option value="1">1 ភាគ</option>
+              <option value="2">2 ភាគ</option>
+              <option value="3">3 ភាគ</option>
+              <option value="4">4 ភាគ</option>
+              <option value="5">5 ភាគ</option>
+              <option value="8">8 ភាគ (លឿន)</option>
+              <option value="10">10 ភាគ (លឿនបំផុត)</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info" style="flex: 1; padding-right: 10px;">
+              <span class="setting-title">Hongguo Cookie (ជម្រើសបន្ថែមសម្រាប់ភាគ VIP / Login)</span>
+              <span class="setting-sub">ប្រសិនបើភាគរឿងតម្រូវឱ្យ Login សូមបិទភ្ជាប់ Cookie ពី Browser</span>
+              <div style="display: flex; gap: 6px; margin-top: 6px;">
+                <input id="cookieInput" type="password" placeholder="បិទភ្ជាប់ Cookie នៅទីនេះ (ស្រេចចិត្ត)..." style="flex: 1; padding: 5px 8px; border-radius: 6px; background: rgba(0,0,0,0.3); border: 1px solid var(--border-color); color: var(--text-color); font-size: 11px;">
+                <button id="saveCookieBtn" class="btn-secondary-sm" type="button" style="white-space: nowrap;">រក្សាទុក</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div class="setting-info">
+              <span class="setting-title">អាជ្ញាប័ណ្ណប្រើប្រាស់ (License Key)</span>
+              <span id="licensePlanInfoText" class="setting-sub">មិនទាន់បានបញ្ចូលកូដ</span>
+            </div>
+            <button id="logoutLicenseBtn" class="btn-ghost-sm" type="button">ប្តូរកូដ / ចាកចេញ</button>
+          </div>
+
+          <div class="setting-item setting-item-update">
+            <div class="setting-info">
+              <span class="setting-title">ការអាប់ដេតស្វ័យប្រវត្តិ (Auto Update)</span>
+              <span id="appVersionText" class="setting-sub">កំណែបច្ចុប្បន្ន v1.0.0</span>
+            </div>
+            <button id="manualCheckUpdateBtn" class="btn-ghost-sm" type="button">ពិនិត្យកំណែថ្មី</button>
+          </div>
+          <div id="manualUpdateStatus" class="manual-update-status hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- License Login Gate Modal (1 PC = 1 Key) -->
+    <div id="licenseGateModal" class="license-gate-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="licenseGateTitle">
+      <div class="license-gate-card">
+        <div class="modal-glow" aria-hidden="true"></div>
+        <div class="empty-icon">
+          <img src="../../assets/icon.png" alt="App Logo" />
+        </div>
+        <h2 id="licenseGateTitle">ចូលប្រើប្រាស់កម្មវិធី (License Login)</h2>
+        <p class="license-gate-sub">
+          សូមបញ្ចូលកូដអាជ្ញាប័ណ្ណរបស់អ្នក (1 កូដ សម្រាប់តែ 1 កុំព្យូទ័រ)
+        </p>
+
+        <div class="pc-id-box">
+          <div class="pc-id-info">
+            <span class="pc-id-label">លេខសម្គាល់កុំព្យូទ័ររបស់អ្នក (PC ID)៖</span>
+            <code id="gateMachineId" class="pc-id-code">PC-....-....-....</code>
+          </div>
+          <button id="copyMachineIdBtn" type="button" class="btn-ghost-sm">ចម្លង PC ID</button>
+        </div>
+
+        <div class="license-input-row">
+          <input
+            id="licenseKeyInput"
+            type="text"
+            placeholder="បញ្ចូលកូដអាជ្ញាប័ណ្ណ ឧ. BR-1M-XXXX-XXXX-XXXX"
+            spellcheck="false"
+            autocomplete="off"
+          />
+          <button id="pasteLicenseKeyBtn" type="button" class="btn-ghost-sm">បិទភ្ជាប់</button>
+        </div>
+
+        <div id="licenseErrorText" class="license-error-box hidden"></div>
+
+        <button id="activateLicenseBtn" type="button" class="btn-primary-cta license-submit-btn">
+          ផ្ទៀងផ្ទាត់ & ចូលប្រើកម្មវិធី (Activate)
+        </button>
+
+        <div class="license-plans-hint">
+          សុពលភាពកូដ៖ 1 ខែ • 3 ខែ • 6 ខែ • 1 ឆ្នាំ
+        </div>
+      </div>
+    </div>
+
+    <!-- Conditional Auto-Update Popup Modal (HIDDEN unless a new update file exists) -->
+    <div id="updateModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+      <div class="modal-card">
+        <div class="modal-glow" aria-hidden="true"></div>
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v10m0 0l-3.5-3.5M12 13l3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M4 16v2a3 3 0 003 3h10a3 3 0 003-3v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h2 id="updateModalTitle">មានកំណែអាប់ដេតថ្មី!</h2>
+        <div id="updateVersionBadge" class="update-version-badge">v1.0.0 ➔ v1.1.0</div>
+        <div id="updateFileMeta" class="update-file-meta"></div>
+        <p id="updateReleaseNotes" class="update-notes"></p>
+
+        <div id="updateProgressWrap" class="update-progress-wrap hidden">
+          <div class="progress-track">
+            <div id="updateProgressFill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="updateProgressText" class="progress-text">0%</span>
+        </div>
+
+        <div class="modal-actions">
+          <button id="remindLaterBtn" class="btn-secondary" type="button">ពេលក្រោយ</button>
+          <button id="installUpdateBtn" class="btn-primary-cta" type="button">អាប់ដេតឥឡូវនេះ</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Already Downloaded Confirmation Modal (in Khmer) -->
+    <div id="alreadyDownloadedModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="alreadyDownloadedTitle">
+      <div class="modal-card">
+        <div class="modal-glow" aria-hidden="true"></div>
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M9 12l2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </div>
+        <h2 id="alreadyDownloadedTitle">រឿងនេះបានទាញយករួចហើយ!</h2>
+        <div id="alreadyDownloadedBadge" class="update-version-badge">មាននៅលើកុំព្យូទ័រនេះរួចហើយ</div>
+        <p id="alreadyDownloadedMessage" class="update-notes">
+          រឿងនេះត្រូវបានទាញយករួចហើយនៅលើឧបករណ៍នេះ។ តើអ្នកចង់ទាញយកម្តងទៀតទេ?
+        </p>
+
+        <div class="modal-actions" style="flex-wrap: wrap; gap: 8px; justify-content: center;">
+          <button id="cancelRedownloadBtn" class="btn-secondary" type="button">ទេ / បោះបង់</button>
+          <button id="skipExistingDownloadBtn" class="btn-secondary hidden" type="button">ទាញយកតែភាគថ្មី</button>
+          <button id="confirmRedownloadBtn" class="btn-primary-cta" type="button">បាទ/ចាស ទាញយកម្តងទៀត</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
