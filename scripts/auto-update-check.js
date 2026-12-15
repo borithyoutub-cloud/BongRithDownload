@@ -28,10 +28,13 @@ function getInstalledOpenhongguoVersion() {
   }
 }
 
-function getLatestOpenhongguoVersion() {
-  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-  const out = runCmd(npmCmd, ['view', 'openhongguo', 'version'], { shell: process.platform === 'win32' });
-  return out.trim();
+async function getLatestOpenhongguoVersion() {
+  const res = await fetch('https://registry.npmjs.org/openhongguo/latest', {
+    headers: { Accept: 'application/json' },
+  });
+  if (!res.ok) throw new Error(`npm registry returned ${res.status}`);
+  const data = await res.json();
+  return String(data.version || '').trim();
 }
 
 function bumpPatchVersion(version) {
@@ -101,7 +104,7 @@ async function checkLiveLateEpisodeDownload() {
       episodeId: targetEp.id,
       episodeNumber: epNum,
       episodeCover: targetEp.cover || '',
-      quality: '480p',
+      quality: 'best',
       outputDir: tmpDir,
       forceOverwrite: true,
     });
@@ -137,7 +140,7 @@ async function main() {
   const installedVer = getInstalledOpenhongguoVersion();
   let latestVer = null;
   try {
-    latestVer = getLatestOpenhongguoVersion();
+    latestVer = await getLatestOpenhongguoVersion();
   } catch (err) {
     console.warn(`Warning: Failed to query npm for openhongguo: ${err.message}`);
   }
