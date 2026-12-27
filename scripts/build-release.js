@@ -107,8 +107,19 @@ async function main() {
   // Copy required runtime node_modules (exclude electron dev binary!)
   const nodeModulesSrc = path.join(ROOT_DIR, 'node_modules');
   const nodeModulesDest = path.join(resourcesAppDir, 'node_modules');
-  if (!fs.existsSync(path.join(nodeModulesDest, 'openhongguo'))) {
-    console.log('4. Bundling production dependencies (openhongguo, ffmpeg-static, electron-updater)...');
+  const readPkgVer = (p) => {
+    try {
+      return JSON.parse(fs.readFileSync(p, 'utf8')).version || '';
+    } catch {
+      return '';
+    }
+  };
+  const srcOhVer = readPkgVer(path.join(nodeModulesSrc, 'openhongguo', 'package.json'));
+  const destOhVer = readPkgVer(path.join(nodeModulesDest, 'openhongguo', 'package.json'));
+  if (!destOhVer || destOhVer !== srcOhVer) {
+    console.log(
+      `4. Bundling production dependencies (openhongguo ${srcOhVer || 'unknown'}, ffmpeg-static, electron-updater)...`
+    );
     await copyDirFiltered(nodeModulesSrc, nodeModulesDest, (srcPath) => {
       const rel = path.relative(nodeModulesSrc, srcPath);
       const topPkg = rel.split(path.sep)[0];
@@ -118,7 +129,7 @@ async function main() {
       return true;
     });
   } else {
-    console.log('4. Production dependencies already bundled in resources/app/node_modules.');
+    console.log(`4. Production dependencies already bundled in resources/app/node_modules (openhongguo ${destOhVer}).`);
   }
 
   // Create empty updates/ folder inside release bundle
