@@ -1,5 +1,6 @@
 const fs = require('node:fs');
 const fsp = require('node:fs/promises');
+const https = require('node:https');
 const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
@@ -28,13 +29,70 @@ function getInstalledOpenhongguoVersion() {
   }
 }
 
-async function getLatestOpenhongguoVersion() {
-  const res = await fetch('https://registry.npmjs.org/openhongguo/latest', {
-    headers: { Accept: 'application/json' },
+function fetchJsonIpv4(url, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(
+      url,
+      { family: 4, headers: { Accept: 'application/json', 'User-Agent': 'hongguo-auto-update-check' } },
+      (res) => {
+        let body = '';
+        res.on('data', (chunk) => {
+          body += chunk;
+        });
+        res.on('end', () => {
+          if (res.statusCode < 200 || res.statusCode >= 300) {
+            return reject(new Error(`HTTP ${res.statusCode} from ${url}`));
+          }
+          try {
+            resolve(JSON.parse(body));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+    );
+    req.setTimeout(timeoutMs, () => req.destroy(new Error(`Timeout after ${timeoutMs}ms`)));
+    req.on('error', reject);
   });
-  if (!res.ok) throw new Error(`npm registry returned ${res.status}`);
-  const data = await res.json();
-  return String(data.version || '').trim();
+}
+
+async function getLatestOpenhongguoVersion() {
+  const urls = [
+    'https://registry.npmjs.org/openhongguo/latest',
+    'https://registry.npmmirror.com/openhongguo/latest',
+  ];
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      const data = await fetchJsonIpv4(url);
+      if (data && data.version) return String(data.version).trim();
+    } catch (err) {
+      lastErr = err;
+    }
+  }
+  throw lastErr || new Error('Unable to query npm registry');
+}
+
+function installOpenhongguoVersion(version) {
+  const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const args = ['install', `openhongguo@${version}`, '--no-audit', '--no-fund'];
+  try {
+    runCmd(npmCmd, args, { stdio: 'inherit', shell: process.platform === 'win32' });
+    return;
+  } catch (err) {
+    const fallbackDir = 'D:\\node-v20.12.2-win-x64';
+    const fallbackNpm = path.join(fallbackDir, 'npm.cmd');
+    if (process.platform === 'win32' && fs.existsSync(fallbackNpm)) {
+      console.warn(`Default npm failed; retrying with ${fallbackNpm}...`);
+      runCmd(fallbackNpm, args, {
+        stdio: 'inherit',
+        shell: true,
+        env: { ...process.env, PATH: `${fallbackDir};${process.env.PATH || ''}` },
+      });
+      return;
+    }
+    throw err;
+  }
 }
 
 function bumpPatchVersion(version) {
@@ -150,11 +208,7 @@ async function main() {
 
   if (sdkNeedsUpdate && !dryRun) {
     console.log(`Updating openhongguo from ${installedVer} to ${latestVer}...`);
-    const npmCmd = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    runCmd(npmCmd, ['install', `openhongguo@${latestVer}`], {
-      stdio: 'inherit',
-      shell: process.platform === 'win32',
-    });
+    installOpenhongguoVersion(latestVer);
   }
 
   console.log('Running test/verify.js...');
